@@ -20,6 +20,7 @@
  */
 
 import React, { ReactElement } from "react";
+import { Button } from "@material-ui/core";
 import LoginButton from "../src/logIn";
 
 export default {
@@ -31,14 +32,28 @@ async function loginTest() {
   alert("you have logged in");
 }
 
+async function loginFailed(error: Error) {
+  console.log("ERROR", error.message);
+}
+
 export function WithChildren(): ReactElement {
   return (
-    <LoginButton popupUrl="./popup.html" onLogin={() => loginTest()}>
-      <h2>Log In</h2>
+    <LoginButton
+      popupUrl="./popup.html"
+      onLogin={() => loginTest()}
+      onError={(error) => loginFailed(error)}
+    >
+      <Button color="primary">Log In</Button>
     </LoginButton>
   );
 }
 
 export function WithoutChildren(): ReactElement {
-  return <LoginButton popupUrl="./popup.html" onLogin={() => loginTest()} />;
+  return (
+    <LoginButton
+      popupUrl="./popup.html"
+      onLogin={() => loginTest()}
+      onError={(error) => loginFailed(error)}
+    />
+  );
 }
