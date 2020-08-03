@@ -19,14 +19,18 @@
  * SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-import Link from "./link";
-import LoginButton from "./logIn";
-import LogoutButton from "./logOut";
-import Text from "./text";
+import Link from "./components/link";
+import LoginButton from "./components/logIn";
+import LogoutButton from "./components/logOut";
+import Text from "./components/text";
+import { SessionProvider } from "./context/sessionContext";
+import useSession from "./hooks/useSession";
 
 export default {
   Link,
   LoginButton,
   LogoutButton,
   Text,
+  SessionProvider,
+  useSession,
 };
