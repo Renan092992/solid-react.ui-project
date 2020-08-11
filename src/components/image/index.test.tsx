@@ -21,6 +21,7 @@
 
 import React from "react";
 import { render, waitFor, fireEvent } from "@testing-library/react";
+import { ErrorBoundary } from "react-error-boundary";
 import * as SolidFns from "@inrupt/solid-client";
 import Image from ".";
 
@@ -34,7 +35,7 @@ const mockThing = SolidFns.addUrl(
 );
 const mockFileBlob = new Blob([""], { type: "image/png" }) as Blob &
   SolidFns.WithResourceInfo;
-const mockObjectUrl = "mock base64";
+const mockObjectUrl = "mock object url";
 const mockFile = new File(["test file"], "test.png", { type: "image/png" });
 window.URL.createObjectURL = jest.fn(() => mockObjectUrl);
 
@@ -100,6 +101,41 @@ describe("Image component", () => {
       (console.error as jest.Mock).mockRestore();
     });
 
+    it("Should throw error if initial fetch fails, if onError is not passed", async () => {
+      jest.spyOn(console, "error").mockImplementationOnce(() => {});
+      (SolidFns.unstable_fetchFile as jest.Mock).mockRejectedValueOnce(
+        "Error in fetch"
+      );
+
+      const { getByText } = render(
+        <ErrorBoundary fallbackRender={({ error }) => <div>{error}</div>}>
+          <Image thing={mockThing} property={mockProperty} alt={mockAlt} />
+        </ErrorBoundary>
+      );
+
+      await waitFor(() => expect(getByText("Error in fetch")).toBeDefined());
+
+      // eslint-disable-next-line no-console
+      (console.error as jest.Mock).mockRestore();
+    });
+
+    it("Should call onError if initial fetch fails, if it is passed", async () => {
+      const mockOnError = jest.fn();
+      (SolidFns.unstable_fetchFile as jest.Mock).mockRejectedValueOnce(null);
+      render(
+        <Image
+          thing={mockThing}
+          property={mockProperty}
+          alt={mockAlt}
+          edit
+          autosave
+          onError={mockOnError}
+          inputProps={{ alt: "test-input" }}
+        />
+      );
+      await waitFor(() => expect(mockOnError).toHaveBeenCalled());
+    });
+
     it("Should not call overwriteFile on change if autosave is false", async () => {
       const { getByAltText } = render(
         <Image
@@ -122,7 +158,7 @@ describe("Image component", () => {
     });
 
     it("Should call overwriteFile on change if autosave is true", async () => {
-      const mockUpdatedObjectUrl = "updated mock base64";
+      const mockUpdatedObjectUrl = "updated mock object url";
       const { getByAltText } = render(
         <Image
           thing={mockThing}
@@ -150,7 +186,6 @@ describe("Image component", () => {
         )
       );
       expect(SolidFns.unstable_overwriteFile).toHaveBeenCalled();
-      expect(SolidFns.unstable_fetchFile).toHaveBeenCalledTimes(2);
     });
 
     it("Should not call overwriteFile on change if file size > maxSize", async () => {
@@ -177,7 +212,7 @@ describe("Image component", () => {
     });
 
     it("Should call onSave after successful overwrite, if it is passed", async () => {
-      const mockUpdatedObjectUrl = "updated mock base64";
+      const mockUpdatedObjectUrl = "updated mock object url";
       const mockOnSave = jest.fn();
       const { getByAltText } = render(
         <Image

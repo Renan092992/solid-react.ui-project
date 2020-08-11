@@ -24,6 +24,7 @@ import Link from "./components/link";
 import LoginButton from "./components/logIn";
 import LogoutButton from "./components/logOut";
 import Text from "./components/text";
+import Video from "./components/video";
 import { SessionProvider } from "./context/sessionContext";
 import useSession from "./hooks/useSession";
 
@@ -33,6 +34,7 @@ export default {
   LoginButton,
   LogoutButton,
   Text,
+  Video,
   SessionProvider,
   useSession,
 };
