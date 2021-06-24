@@ -37,3 +37,4 @@ export {
 export { default as useSession } from "./hooks/useSession";
 export { default as useDataset } from "./hooks/useDataset";
 export { default as useThing } from "./hooks/useThing";
+export { default as useFile } from "./hooks/useFile";
